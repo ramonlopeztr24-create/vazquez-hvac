@@ -84,13 +84,17 @@ body > *:not(#air) { position: relative; z-index: 1; }
 /* a cool breeze sweeping over the image */
 .frame__air { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(120,180,255,0.18) 48%, transparent 62%); transform: translateX(-30%); animation: breeze 5s var(--ease) infinite; }
 @keyframes breeze { 0% { transform: translateX(-60%); } 60%,100% { transform: translateX(120%); } }
+/* logo version of the hero frame */
+.frame--logo { aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 8%; background: radial-gradient(72% 72% at 50% 44%, rgba(46,107,230,0.14), transparent 70%), var(--panel); }
+.frame--logo img { width: 100%; height: 100%; object-fit: contain; }
 
 @media (max-width: 880px) {
   .hero { grid-template-columns: 1fr; text-align: center; min-height: auto; padding-top: 110px; }
   .hero__copy .lead { margin-left: auto; margin-right: auto; }
   .cta-row, .trust { justify-content: center; }
-  .hero__media { order: -1; max-width: 320px; }
+  .hero__media { order: -1; max-width: 300px; }
   .frame { aspect-ratio: 5/4; }
+  .frame--logo { aspect-ratio: 1/1; }
 }
 
 
