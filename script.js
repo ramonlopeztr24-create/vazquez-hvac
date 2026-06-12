@@ -1,155 +1,177 @@
 /* ============================================================
    VAZQUEZ HEATING & AIR — script.js
-   The hero thermostat: drag the dial to HEAT or COOL the home.
-   · rotary drag → temperature (60–90°F) → --t (0 cold .. 1 hot)
-   · the scene (sky, windows, particles) reacts to --t
-   · auto-demo on load so visitors see it freeze then heat
+   "The Comfort Tour" engine:
+   · wheel / arrows / map → travel house to house (horizontal)
+   · animated wind canvas (tint + gust per house)
+   · temperature gauge eases between houses
+   Mobile falls back to a clean vertical stack (still animated).
    ============================================================ */
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const root = document.documentElement;
+const isDesktop = () => window.matchMedia("(min-width: 901px)").matches;
 
-/* ---------- nav scroll state ---------- */
-const nav = document.getElementById("nav");
-const onNav = () => nav.classList.toggle("scrolled", window.scrollY > 30);
-window.addEventListener("scroll", onNav, { passive: true });
-onNav();
+const journey = document.getElementById("journey");
+const stops = Array.from(document.querySelectorAll(".stop"));
+const dots = Array.from(document.querySelectorAll(".map__dot"));
+const gauge = document.getElementById("gauge");
+const gaugeNum = document.getElementById("gaugeNum");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const tourHint = document.getElementById("tourHint");
 
-/* ---------- scroll reveal ---------- */
-const io = new IntersectionObserver((es) => {
-  es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-}, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+let active = -1;
+let gaugeShown = 72, gaugeTarget = 72;
 
-
-/* ============================================================
-   THERMOSTAT
-   ============================================================ */
-const thermo = document.getElementById("thermo");
-const knob = document.getElementById("knob");
-const tempEl = document.getElementById("temp");
-const modeEl = document.getElementById("mode");
-const TMIN = 60, TMAX = 90;
-let t = 0.5;
-let userActed = false;
-
-const cwFromTop = (px, py, cx, cy) => {
-  let d = Math.atan2(px - cx, -(py - cy)) * 180 / Math.PI;
-  return d < 0 ? d + 360 : d;               // 0=top, clockwise
-};
-
-// pointer position → t, using a 270° arc with the gap at the bottom (135°–225°)
-function posToT(px, py) {
-  const r = thermo.getBoundingClientRect();
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  const deg = cwFromTop(px, py, cx, cy);
-  let a;
-  if (deg >= 225) a = deg - 225;
-  else if (deg <= 135) a = deg + 135;
-  else a = deg < 180 ? 270 : 0;             // bottom gap → snap to nearest end
-  return clamp(a / 270, 0, 1);
-}
-
-function render() {
-  root.style.setProperty("--t", t.toFixed(3));
-  const temp = Math.round(TMIN + t * (TMAX - TMIN));
-  if (tempEl) tempEl.textContent = temp;
-  if (modeEl) modeEl.textContent = t < 0.4 ? "COOLING" : t > 0.6 ? "HEATING" : "COMFORT";
-  thermo?.setAttribute("aria-valuenow", temp);
-  // knob position on the ring
-  if (knob && thermo) {
-    const rad = thermo.clientWidth / 2;
-    const R = (rad - 14) * 0.8;
-    const ang = (225 + t * 270) * Math.PI / 180;
-    knob.style.left = (rad + R * Math.sin(ang)) + "px";
-    knob.style.top = (rad - R * Math.cos(ang)) + "px";
+/* ------------------------------------------------------------
+   NAVIGATION
+------------------------------------------------------------ */
+function go(i) {
+  i = clamp(i, 0, stops.length - 1);
+  if (isDesktop()) {
+    journey.scrollTo({ left: i * journey.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+  } else {
+    // mobile: stable native vertical scroll, section by section
+    stops[i].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }
 }
 
-if (thermo) {
-  let dragging = false;
-  const start = (e) => { dragging = true; userActed = true; thermo.setPointerCapture?.(e.pointerId); t = posToT(e.clientX, e.clientY); render(); };
-  const move = (e) => { if (dragging) { t = posToT(e.clientX, e.clientY); render(); } };
-  const end = () => { dragging = false; };
-  thermo.addEventListener("pointerdown", start);
-  thermo.addEventListener("pointermove", move);
-  thermo.addEventListener("pointerup", end);
-  thermo.addEventListener("pointercancel", end);
-  thermo.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") { t = clamp(t + 0.05, 0, 1); userActed = true; render(); }
-    if (e.key === "ArrowLeft" || e.key === "ArrowDown") { t = clamp(t - 0.05, 0, 1); userActed = true; render(); }
+function currentIndex() {
+  if (isDesktop()) return clamp(Math.round(journey.scrollLeft / journey.clientWidth), 0, stops.length - 1);
+  const mid = window.innerHeight / 2;
+  let best = 0, bestD = Infinity;
+  stops.forEach((s, i) => {
+    const r = s.getBoundingClientRect();
+    const d = Math.abs(r.top + r.height / 2 - mid);
+    if (d < bestD) { bestD = d; best = i; }
   });
-  window.addEventListener("resize", render);
-  render();
-
-  /* auto-demo: cool down → heat up → settle, so the house visibly reacts */
-  if (!reduceMotion) {
-    const seq = [[0.12, 1300], [0.9, 1700], [0.5, 1200]];
-    let si = 0, from = t, startT = null, dur = 600;
-    const step = (now) => {
-      if (userActed) return;
-      if (startT === null) { startT = now; from = t; }
-      const [to, d] = seq[si];
-      const p = Math.min((now - startT) / d, 1);
-      const eased = p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p+2, 2)/2;
-      t = from + (to - from) * eased;
-      render();
-      if (p >= 1) { si++; startT = null; if (si >= seq.length) return; }
-      requestAnimationFrame(step);
-    };
-    setTimeout(() => requestAnimationFrame(step), 600);
-  }
+  return best;
 }
 
+function setActive(i) {
+  if (i === active) return;
+  active = i;
+  dots.forEach((d, k) => d.classList.toggle("active", k === i));
+  prevBtn.toggleAttribute("disabled", i === 0);
+  nextBtn.toggleAttribute("disabled", i === stops.length - 1);
 
-/* ============================================================
-   SCENE PARTICLES — snow when cold, rising heat when hot
-   ============================================================ */
-const canvas = document.getElementById("sceneFx");
-if (canvas && !reduceMotion) {
+  const stop = stops[i];
+  gaugeTarget = parseFloat(stop.dataset.temp) || 72;
+  const tint = stop.dataset.tint || "neutral";
+  gauge.classList.toggle("warm", tint === "warm");
+  gauge.classList.toggle("cool", tint === "cool");
+  WIND.setTint(tint);
+  WIND.gust();
+  if (i !== 0) tourHint?.classList.add("hide");
+}
+
+// throttle scroll → active
+let raf = null;
+const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { setActive(currentIndex()); raf = null; }); };
+journey.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", () => setActive(currentIndex()));
+
+// wheel → one house per gesture (desktop only)
+let wheelLock = false;
+journey.addEventListener("wheel", (e) => {
+  if (!isDesktop()) return;
+  e.preventDefault();
+  if (wheelLock) return;
+  const dir = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
+  go(currentIndex() + dir);
+  wheelLock = true;
+  setTimeout(() => { wheelLock = false; }, 650);
+}, { passive: false });
+
+// map dots, logo, arrows, keyboard
+dots.forEach((d) => d.addEventListener("click", () => go(+d.dataset.go)));
+document.querySelector(".hud__logo")?.addEventListener("click", (e) => { e.preventDefault(); go(0); });
+prevBtn.addEventListener("click", () => go(currentIndex() - 1));
+nextBtn.addEventListener("click", () => go(currentIndex() + 1));
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") go(currentIndex() + 1);
+  if (e.key === "ArrowLeft") go(currentIndex() - 1);
+});
+
+
+/* ------------------------------------------------------------
+   GAUGE — ease the temperature number toward the active house
+------------------------------------------------------------ */
+function tickGauge() {
+  gaugeShown += (gaugeTarget - gaugeShown) * 0.08;
+  if (gaugeNum) gaugeNum.textContent = Math.round(gaugeShown);
+  requestAnimationFrame(tickGauge);
+}
+tickGauge();
+
+
+/* ------------------------------------------------------------
+   WIND — animated air streaks blowing across the screen
+------------------------------------------------------------ */
+const WIND = (() => {
+  const canvas = document.getElementById("wind");
+  if (!canvas || reduceMotion) return { setTint() {}, gust() {} };
   const ctx = canvas.getContext("2d");
   let w, h, dpr;
+  const TINTS = {
+    neutral: [200, 215, 235],
+    cool: [130, 175, 255],
+    warm: [255, 155, 95],
+  };
+  let cur = TINTS.neutral.slice();
+  let tgt = TINTS.neutral.slice();
+  let gustV = 0;
+
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const hero = canvas.closest(".scene");
-    w = hero.clientWidth; h = hero.clientHeight;
+    w = window.innerWidth; h = window.innerHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
-  new ResizeObserver(resize).observe(canvas.closest(".scene"));
+  window.addEventListener("resize", resize, { passive: true });
 
-  const flakes = [], embers = [];
-  const spawnFlake = () => flakes.push({ x: Math.random() * w, y: -10, r: 1 + Math.random() * 2.5, vy: 0.5 + Math.random() * 1.2, vx: (Math.random() - 0.5) * 0.6, sway: Math.random() * 6.28, life: 1 });
-  const spawnEmber = () => embers.push({ x: Math.random() * w, y: h + 10, r: 1 + Math.random() * 2, vy: -(0.6 + Math.random() * 1.4), vx: (Math.random() - 0.5) * 0.5, sway: Math.random() * 6.28, life: 1 });
+  const N = Math.min(90, Math.floor(w / 16));
+  const P = Array.from({ length: N }, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    len: 30 + Math.random() * 90, sp: 1 + Math.random() * 2.5, a: 0.05 + Math.random() * 0.22,
+  }));
 
-  let acc = 0;
-  const draw = () => {
+  const frame = () => {
     ctx.clearRect(0, 0, w, h);
-    const T = parseFloat(getComputedStyle(root).getPropertyValue("--t")) || 0.5;
-    const cold = clamp((0.45 - T) / 0.45, 0, 1);
-    const hot = clamp((T - 0.55) / 0.45, 0, 1);
-    acc++;
+    // ease tint
+    for (let c = 0; c < 3; c++) cur[c] += (tgt[c] - cur[c]) * 0.05;
+    gustV *= 0.94;
+    const speedMul = 1 + gustV * 4;
 
-    if (cold > 0 && acc % Math.max(1, Math.round(3 / cold)) === 0) spawnFlake();
-    if (hot > 0 && acc % Math.max(1, Math.round(3 / hot)) === 0) spawnEmber();
-
-    for (let i = flakes.length - 1; i >= 0; i--) {
-      const f = flakes[i];
-      f.sway += 0.03; f.x += f.vx + Math.sin(f.sway) * 0.4; f.y += f.vy;
-      if (f.y > h + 10) { flakes.splice(i, 1); continue; }
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7);
-      ctx.fillStyle = `rgba(210,235,255,${0.7 * cold})`; ctx.fill();
+    for (const p of P) {
+      p.x -= p.sp * speedMul;
+      if (p.x + p.len < 0) { p.x = w + Math.random() * 60; p.y = Math.random() * h; }
+      const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.len, p.y);
+      const col = `${cur[0] | 0},${cur[1] | 0},${cur[2] | 0}`;
+      grad.addColorStop(0, `rgba(${col},0)`);
+      grad.addColorStop(0.5, `rgba(${col},${p.a * (1 + gustV)})`);
+      grad.addColorStop(1, `rgba(${col},0)`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.len, p.y);
+      ctx.stroke();
     }
-    for (let i = embers.length - 1; i >= 0; i--) {
-      const e = embers[i];
-      e.sway += 0.04; e.x += e.vx + Math.sin(e.sway) * 0.5; e.y += e.vy; e.life -= 0.006;
-      if (e.y < -10 || e.life <= 0) { embers.splice(i, 1); continue; }
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 7);
-      ctx.fillStyle = `rgba(255,${150 + Math.random() * 40 | 0},80,${0.6 * hot * e.life})`; ctx.fill();
-    }
-    requestAnimationFrame(draw);
+    requestAnimationFrame(frame);
   };
-  draw();
-}
+  frame();
+
+  return {
+    setTint(name) { tgt = (TINTS[name] || TINTS.neutral).slice(); },
+    gust() { gustV = 1; },
+  };
+})();
+
+
+/* ------------------------------------------------------------
+   INIT
+------------------------------------------------------------ */
+setActive(0);
