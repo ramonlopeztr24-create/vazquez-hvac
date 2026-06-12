@@ -28,11 +28,24 @@ let gaugeShown = 72, gaugeTarget = 72;
 ------------------------------------------------------------ */
 function go(i) {
   i = clamp(i, 0, stops.length - 1);
-  journey.scrollTo({ left: i * journey.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+  if (isDesktop()) {
+    journey.scrollTo({ left: i * journey.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+  } else {
+    // mobile: stable native vertical scroll, section by section
+    stops[i].scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
 }
 
 function currentIndex() {
-  return clamp(Math.round(journey.scrollLeft / journey.clientWidth), 0, stops.length - 1);
+  if (isDesktop()) return clamp(Math.round(journey.scrollLeft / journey.clientWidth), 0, stops.length - 1);
+  const mid = window.innerHeight / 2;
+  let best = 0, bestD = Infinity;
+  stops.forEach((s, i) => {
+    const r = s.getBoundingClientRect();
+    const d = Math.abs(r.top + r.height / 2 - mid);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
 }
 
 function setActive(i) {
