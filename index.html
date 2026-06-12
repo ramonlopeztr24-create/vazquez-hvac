@@ -6,9 +6,9 @@
 
   <title>Vazquez Heating &amp; Air Conditioning — HVAC in Brea, Orange County</title>
   <meta name="description" content="Family-owned heating, cooling, ductless & air quality experts serving Brea and Orange County. Open 24 hours, Mon–Sat. Free estimates." />
-  <meta name="theme-color" content="#080a10" />
+  <meta name="theme-color" content="#0a0e16" />
   <meta property="og:title" content="Vazquez Heating & Air Conditioning — HVAC, Brea OC" />
-  <meta property="og:description" content="Comfort, all year round. Heating, cooling & air quality across Orange County." />
+  <meta property="og:description" content="Your home, the perfect temperature. Heating & cooling across Orange County." />
   <meta property="og:type" content="website" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,196 +19,175 @@
 </head>
 <body>
 
-  <!-- animated wind / air layer (behind everything) -->
-  <canvas id="wind" aria-hidden="true"></canvas>
-  <div class="sky" aria-hidden="true"></div>
-
   <!-- =====================================================
-       HUD  (fixed top bar: logo · map nav · temp · call)
+       NAV
   ====================================================== -->
-  <header class="hud">
-    <a href="#hero" class="hud__logo" data-go="0">
-      <img src="images/logo.png" alt="Vazquez Heating & Air Conditioning" />
-    </a>
-
-    <nav class="hud__map" id="map">
-      <button class="map__dot" data-go="0"><span>Home</span></button>
-      <button class="map__dot" data-go="1"><span>Heating</span></button>
-      <button class="map__dot" data-go="2"><span>Cooling</span></button>
-      <button class="map__dot" data-go="3"><span>Ductless</span></button>
-      <button class="map__dot" data-go="4"><span>Air Quality</span></button>
-      <button class="map__dot" data-go="5"><span>Pricing</span></button>
-      <button class="map__dot" data-go="6"><span>Contact</span></button>
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo"><img src="images/logo.png" alt="Vazquez Heating & Air Conditioning" /></a>
+    <nav class="nav__links">
+      <a href="#services">Services</a>
+      <a href="#why">Why Us</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#area">Area</a>
     </nav>
-
-    <div class="hud__right">
-      <div class="gauge" id="gauge"><span class="gauge__num" id="gaugeNum">72</span><span class="gauge__deg">°F</span></div>
+    <div class="nav__right">
+      <a href="tel:+16572480873" class="nav__phone">(657) 248-0873</a>
       <a href="tel:+16572480873" class="btn btn--red">Free Estimate</a>
     </div>
   </header>
 
+
   <!-- =====================================================
-       JOURNEY  (horizontal — travel house to house)
+       HERO — interactive thermostat that heats & cools the house
   ====================================================== -->
-  <main class="journey" id="journey">
+  <section class="hero" id="top">
+    <!-- reactive scene (changes cold ⇄ hot with the dial) -->
+    <div class="scene" id="scene" style="--t:.5">
+      <div class="scene__sky scene__sky--cold"></div>
+      <div class="scene__sky scene__sky--hot"></div>
+      <div class="scene__sun" aria-hidden="true"></div>
+      <canvas class="scene__fx" id="sceneFx" aria-hidden="true"></canvas>
+      <svg class="scene__house" viewBox="0 0 260 200" aria-hidden="true">
+        <polygon class="hs-roof" points="30,86 130,20 230,86" />
+        <rect class="hs-body" x="48" y="86" width="164" height="96" rx="4" />
+        <rect class="hs-door" x="120" y="128" width="34" height="54" rx="3" />
+        <rect class="hs-win" x="66" y="104" width="34" height="30" rx="3" />
+        <rect class="hs-win" x="174" y="104" width="30" height="30" rx="3" />
+        <rect class="hs-ac" x="214" y="150" width="34" height="30" rx="3" />
+        <line class="hs-ac-l" x1="219" y1="156" x2="219" y2="174" />
+        <line class="hs-ac-l" x1="227" y1="156" x2="227" y2="174" />
+        <line class="hs-ac-l" x1="235" y1="156" x2="235" y2="174" />
+        <line class="hs-ac-l" x1="243" y1="156" x2="243" y2="174" />
+      </svg>
+    </div>
 
-    <!-- 0 · HERO ----------------------------------------->
-    <section class="stop stop--hero" id="hero" data-temp="72" data-tint="neutral">
-      <div class="stop__inner hero">
-        <div class="hero__copy">
-          <p class="eyebrow"><span class="dot"></span> HVAC Contractor · Brea, Orange County</p>
-          <h1 class="hero__title">Comfort,<br />all year <span class="u">round.</span></h1>
-          <p class="lead">
-            Vazquez Heating &amp; Air — your family-owned heating, cooling &amp; air-quality experts.
-            We keep Brea &amp; Orange County comfortable, day or night.
-          </p>
-          <div class="cta-row">
-            <a href="tel:+16572480873" class="btn btn--red btn--lg">Get a Free Estimate</a>
-            <a href="tel:+16572480873" class="btn btn--ghost btn--lg">Call (657) 248-0873</a>
-          </div>
-          <ul class="trust">
-            <li>★★★★★ Family-owned</li>
-            <li>Open 24 hrs · Mon–Sat</li>
-            <li>Free estimates</li>
-          </ul>
-        </div>
-        <div class="hero__badge">
-          <img src="images/logo.png" alt="Vazquez Heating & Air eagle logo" />
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="dot"></span> HVAC Contractor · Brea, Orange County</p>
+        <h1>Your home,<br />the <span class="grad" id="heroWord">perfect</span><br />temperature.</h1>
+        <p class="lead">Vazquez Heating &amp; Air keeps Brea &amp; Orange County comfortable — heating, cooling, ductless &amp; clean air. Family-owned, open 24 hours.</p>
+        <div class="cta-row">
+          <a href="tel:+16572480873" class="btn btn--red btn--lg">Get a Free Estimate</a>
+          <a href="tel:+16572480873" class="btn btn--ghost btn--lg">Call (657) 248-0873</a>
         </div>
       </div>
-      <p class="tour-hint" id="tourHint">Scroll, swipe or drag → take the tour</p>
-    </section>
 
-    <!-- 1 · HEATING -------------------------------------->
-    <section class="stop stop--warm" data-temp="74" data-tint="warm">
-      <div class="stop__inner split">
-        <div class="split__text">
-          <p class="eyebrow eyebrow--red"><span class="dot"></span> 01 · Heating</p>
-          <h2>When it's cold,<br />we bring the <span class="hot">heat.</span></h2>
-          <p class="lead">Furnace repair, installation, replacement &amp; tune-ups — done right by professional techs who show up on time.</p>
-          <ul class="symptoms">
-            <li>Inadequate or uneven heating</li>
-            <li>System starts &amp; stops on its own</li>
-            <li>Weak airflow or rising gas bills</li>
-          </ul>
-          <a href="tel:+16572480873" class="btn btn--red">Fix my heating</a>
-        </div>
-        <figure class="split__media"><img src="images/thermostat.png" alt="Smart thermostat set to heat" /></figure>
-      </div>
-    </section>
-
-    <!-- 2 · COOLING -------------------------------------->
-    <section class="stop stop--cool" data-temp="68" data-tint="cool">
-      <div class="stop__inner split split--rev">
-        <div class="split__text">
-          <p class="eyebrow eyebrow--blue"><span class="dot"></span> 02 · Cooling</p>
-          <h2>When it's hot,<br />we keep you <span class="cold">cool.</span></h2>
-          <p class="lead">AC repair, installation, replacement &amp; tune-ups. We'll have you comfortable again — even on the hottest day of the year.</p>
-          <ul class="symptoms">
-            <li>Inadequate or uneven cooling</li>
-            <li>Weak airflow from the vents</li>
-            <li>Unusual sounds, odors or leaks</li>
-          </ul>
-          <a href="tel:+16572480873" class="btn btn--blue">Fix my AC</a>
-        </div>
-        <figure class="split__media"><img src="images/condenser.png" alt="Outdoor AC condenser unit" /></figure>
-      </div>
-    </section>
-
-    <!-- 3 · DUCTLESS ------------------------------------->
-    <section class="stop stop--cool" data-temp="70" data-tint="cool">
-      <div class="stop__inner split">
-        <div class="split__text">
-          <p class="eyebrow eyebrow--blue"><span class="dot"></span> 03 · Ductless / Mini-Split</p>
-          <h2>No ducts?<br />No <span class="cold">problem.</span></h2>
-          <p class="lead">Efficient mini-split systems that cool &amp; heat any room directly — install, repair &amp; tune-up. Perfect for:</p>
-          <ul class="symptoms">
-            <li>Garages, additions &amp; converted spaces</li>
-            <li>Offices &amp; commercial rooms</li>
-            <li>Older homes without ductwork</li>
-          </ul>
-          <a href="tel:+16572480873" class="btn btn--blue">Ask about ductless</a>
-        </div>
-        <figure class="split__media"><img src="images/remote.png" alt="Mini-split ductless remote control" /></figure>
-      </div>
-    </section>
-
-    <!-- 4 · AIR QUALITY ---------------------------------->
-    <section class="stop stop--air" data-temp="71" data-tint="neutral">
-      <div class="stop__inner split split--rev">
-        <div class="split__text">
-          <p class="eyebrow"><span class="dot"></span> 04 · Air Quality</p>
-          <h2>Cleaner air,<br />healthier <span class="u">home.</span></h2>
-          <p class="lead">Cut down on dust, allergens, viruses &amp; odors with air-quality upgrades matched to your home:</p>
-          <ul class="symptoms">
-            <li>UV lights &amp; REME HALO® purifier</li>
-            <li>Guardian air cleaner</li>
-            <li>Duct sanitizing &amp; sealing</li>
-          </ul>
-          <a href="tel:+16572480873" class="btn btn--red">Improve my air</a>
-        </div>
-        <figure class="split__media"><img src="images/vent.png" alt="Technician servicing a ceiling air vent" /></figure>
-      </div>
-    </section>
-
-    <!-- 5 · PRICING -------------------------------------->
-    <section class="stop stop--warm" data-temp="73" data-tint="warm">
-      <div class="stop__inner pricing">
-        <p class="eyebrow eyebrow--red"><span class="dot"></span> 05 · Pricing</p>
-        <h2>Best prices<br />in town.</h2>
-        <div class="price-cards">
-          <div class="price-card">
-            <span class="price-card__k">Diagnostics &amp; estimates</span>
-            <span class="price-card__v">Free</span>
-            <span class="price-card__s">No-obligation, upfront pricing</span>
-          </div>
-          <div class="price-card price-card--feat">
-            <span class="price-card__k">3-Ton system change-outs</span>
-            <span class="price-card__v">Specials</span>
-            <span class="price-card__s">Select brands · financing available</span>
-          </div>
-          <div class="price-card">
-            <span class="price-card__k">Maintenance &amp; tune-ups</span>
-            <span class="price-card__v">Affordable</span>
-            <span class="price-card__s">Keep your system running for years</span>
+      <!-- the star: a draggable thermostat -->
+      <div class="thermo-wrap">
+        <div class="thermo" id="thermo" style="--t:.5" role="slider" aria-label="Drag to heat or cool the home" aria-valuemin="60" aria-valuemax="90" aria-valuenow="72" tabindex="0">
+          <div class="thermo__ring"></div>
+          <div class="thermo__knob" id="knob"></div>
+          <div class="thermo__face">
+            <span class="thermo__mode" id="mode">COMFORT</span>
+            <span class="thermo__temp"><b id="temp">72</b><i>°F</i></span>
+            <span class="thermo__hint">Drag the dial</span>
           </div>
         </div>
-        <a href="tel:+16572480873" class="btn btn--red btn--lg">Get my free estimate</a>
+        <div class="thermo-ends"><span>❄ Cool</span><span>Heat 🔥</span></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 6 · CONTACT -------------------------------------->
-    <section class="stop stop--contact" data-temp="72" data-tint="neutral">
-      <div class="stop__inner contact">
-        <div class="contact__main">
-          <p class="eyebrow"><span class="dot"></span> Let's get you comfortable</p>
-          <h2>Comfort is one<br />call away.</h2>
-          <div class="contact__rows">
-            <a href="tel:+16572480873" class="contact__row"><span>Call</span><b>(657) 248-0873</b></a>
-            <a href="tel:+15626650924" class="contact__row"><span>Call / Text</span><b>(562) 665-0924</b></a>
-            <a href="mailto:martinv760908@gmail.com" class="contact__row"><span>Email</span><b>martinv760908@gmail.com</b></a>
-          </div>
-          <div class="contact__meta">
-            <div><h4>Hours</h4><p>Mon – Sat: Open 24 hours<br />Sunday: Closed</p></div>
-            <div><h4>Service Area</h4><p>Brea · Fullerton · Yorba Linda · Placentia · La Habra · Anaheim Hills</p></div>
-          </div>
-        </div>
-        <div class="contact__reviews">
-          <article class="rev"><div class="rev__stars">★★★★★</div><p>"Our AC died in a heat wave and they had us cool again the same day. Honest pricing, super professional."</p><span>— Homeowner, Brea</span></article>
-          <article class="rev"><div class="rev__stars">★★★★★</div><p>"Installed our new system and walked us through every option. No pressure, clean work."</p><span>— Yorba Linda</span></article>
-          <article class="rev"><div class="rev__stars">★★★★★</div><p>"Called late at night and they actually picked up. Heater fixed fast. Highly recommend."</p><span>— Fullerton</span></article>
-        </div>
+
+  <!-- =====================================================
+       SERVICES
+  ====================================================== -->
+  <section class="section services" id="services">
+    <div class="head reveal">
+      <p class="kicker">// What we do</p>
+      <h2>Heating, cooling &amp; everything in between.</h2>
+    </div>
+    <div class="cards">
+      <article class="card reveal"><span class="card__ico card__ico--hot">🔥</span><h3>Heating</h3><p>Furnace repair, install, replacement &amp; tune-ups to keep your family warm all winter.</p></article>
+      <article class="card reveal"><span class="card__ico card__ico--cold">❄️</span><h3>Cooling</h3><p>AC repair, install, replacement &amp; tune-ups — cool and comfortable on the hottest days.</p></article>
+      <article class="card reveal"><span class="card__ico">🌬️</span><h3>Ductless / Mini-Split</h3><p>Efficient mini-splits for garages, additions, offices &amp; homes without ductwork.</p></article>
+      <article class="card reveal"><span class="card__ico">💨</span><h3>Air Quality</h3><p>UV lights, REME HALO® purifier, air cleaners &amp; duct sanitizing for cleaner, healthier air.</p></article>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       WHY US
+  ====================================================== -->
+  <section class="section why" id="why">
+    <div class="why__inner reveal">
+      <div class="why__text">
+        <p class="kicker">// Why Vazquez</p>
+        <h2>Family-owned. Always on call.</h2>
+        <p class="lead">We treat your home like our own — honest pricing, clean work and techs who actually show up. When your comfort is on the line, we're there.</p>
       </div>
-      <div class="contact__wordmark" aria-hidden="true">VAZQUEZ HVAC</div>
-    </section>
+      <ul class="why__stats">
+        <li><b>24/7</b><span>Open 24 hrs · Mon–Sat</span></li>
+        <li><b>Free</b><span>Estimates &amp; diagnostics</span></li>
+        <li><b>OC</b><span>Brea &amp; all of Orange County</span></li>
+        <li><b>★★★★★</b><span>Family-owned &amp; trusted</span></li>
+      </ul>
+    </div>
+  </section>
 
-  </main>
 
-  <!-- prev / next arrows -->
-  <button class="nav-arrow nav-arrow--prev" id="prev" aria-label="Previous">‹</button>
-  <button class="nav-arrow nav-arrow--next" id="next" aria-label="Next">›</button>
+  <!-- =====================================================
+       PRICING
+  ====================================================== -->
+  <section class="section pricing" id="pricing">
+    <div class="head reveal">
+      <p class="kicker">// Pricing</p>
+      <h2>Best prices in town.</h2>
+    </div>
+    <div class="cards">
+      <article class="price reveal"><span class="price__k">Estimates &amp; diagnostics</span><span class="price__v">Free</span><span class="price__s">Upfront, no-obligation pricing.</span></article>
+      <article class="price price--feat reveal"><span class="price__k">System change-outs</span><span class="price__v">Specials</span><span class="price__s">Select brands · financing available.</span></article>
+      <article class="price reveal"><span class="price__k">Maintenance &amp; tune-ups</span><span class="price__v">Affordable</span><span class="price__s">Keep your system running for years.</span></article>
+    </div>
+    <div class="center reveal"><a href="tel:+16572480873" class="btn btn--red btn--lg">Get my free estimate</a></div>
+  </section>
 
-  <!-- sticky mobile call -->
+
+  <!-- =====================================================
+       REVIEWS
+  ====================================================== -->
+  <section class="section reviews" id="reviews">
+    <div class="head reveal"><p class="kicker">// Real talk</p><h2>Neighbors who trust us.</h2></div>
+    <div class="cards">
+      <article class="rev reveal"><div class="rev__stars">★★★★★</div><p>"Our AC died in a heat wave and they had us cool again the same day. Honest pricing, super professional."</p><span>— Homeowner, Brea</span></article>
+      <article class="rev reveal"><div class="rev__stars">★★★★★</div><p>"Installed our new system and walked us through every option. No pressure, clean work."</p><span>— Yorba Linda</span></article>
+      <article class="rev reveal"><div class="rev__stars">★★★★★</div><p>"Called late at night and they actually picked up. Heater fixed fast. Highly recommend."</p><span>— Fullerton</span></article>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       SERVICE AREA
+  ====================================================== -->
+  <section class="section area" id="area">
+    <div class="head reveal"><p class="kicker">// Where we work</p><h2>Serving Brea &amp; all of Orange County.</h2></div>
+    <ul class="chips reveal">
+      <li>Brea</li><li>Fullerton</li><li>Yorba Linda</li><li>Placentia</li><li>La Habra</li><li>Anaheim Hills</li>
+    </ul>
+  </section>
+
+
+  <!-- =====================================================
+       CONTACT / FOOTER
+  ====================================================== -->
+  <footer class="foot" id="contact">
+    <div class="foot__cta reveal">
+      <img class="foot__eagle" src="images/logo.png" alt="Vazquez Heating & Air" />
+      <h2>Comfort is one call away.</h2>
+      <div class="foot__rows">
+        <a href="tel:+16572480873" class="foot__row"><span>Call</span><b>(657) 248-0873</b></a>
+        <a href="tel:+15626650924" class="foot__row"><span>Call / Text</span><b>(562) 665-0924</b></a>
+        <a href="mailto:martinv760908@gmail.com" class="foot__row"><span>Email</span><b>martinv760908@gmail.com</b></a>
+      </div>
+      <div class="foot__meta">
+        <div><h4>Hours</h4><p>Mon – Sat: Open 24 hours · Sunday: Closed</p></div>
+        <div><h4>Area</h4><p>Brea · Fullerton · Yorba Linda · Placentia · La Habra · Anaheim Hills</p></div>
+      </div>
+    </div>
+    <p class="foot__copy">© 2026 Vazquez Heating &amp; Air Conditioning · HVAC Contractor · Brea, CA</p>
+  </footer>
+
   <a href="tel:+16572480873" class="call-fab">Call · Free Estimate</a>
 
   <script src="script.js"></script>
